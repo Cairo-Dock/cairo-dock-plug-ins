@@ -65,12 +65,14 @@ void _retrieve_user_password (CDMailAccount *mailaccount, GKeyFile *pKeyFile, co
 	{
 		mailaccount->user = CD_CONFIG_GET_STRING (mailbox_name, "username");
 	}
-	if (g_key_file_has_key (pKeyFile, mailbox_name, "password", NULL))
+	
+	cairo_dock_free_secret_str (mailaccount->password); // OK to pass NULL
+	GError *err = NULL;
+	mailaccount->password = cairo_dock_lookup_secret (MY_APPLET_CONF_FILE, mailbox_name, "password", &err);
+	if (err)
 	{
-		gchar *encryptedPassword = CD_CONFIG_GET_STRING (mailbox_name, "password");
-		cairo_dock_decrypt_string( encryptedPassword,  &(mailaccount->password) );
-
-		g_free (encryptedPassword);
+		cd_warning ("Cannot retrieve password for mail account %s: %s", mailbox_name, err->message);
+		g_error_free (err);
 	}
 }
 
@@ -334,12 +336,14 @@ void cd_mail_retrieve_gmail_params (CDMailAccount *mailaccount, GKeyFile *pKeyFi
 	{
 		mailaccount->user = CD_CONFIG_GET_STRING (mailbox_name, "username");
 	}
-	if (g_key_file_has_key (pKeyFile, mailbox_name, "password", NULL))
+	
+	cairo_dock_free_secret_str (mailaccount->password); // OK to pass NULL
+	GError *err = NULL;
+	mailaccount->password = cairo_dock_lookup_secret (MY_APPLET_CONF_FILE, mailbox_name, "password", &err);
+	if (err)
 	{
-		gchar *encryptedPassword = CD_CONFIG_GET_STRING (mailbox_name, "password");
-		cairo_dock_decrypt_string( encryptedPassword,  &(mailaccount->password) );
-
-		if( encryptedPassword ) g_free(encryptedPassword);
+		cd_warning ("Cannot retrieve password for mail account %s: %s", mailbox_name, err->message);
+		g_error_free (err);
 	}
 
 	gchar *user_without_column = NULL;
@@ -671,7 +675,7 @@ void cd_mail_free_account (CDMailAccount *pMailAccount)
 	g_free( pMailAccount->name );
 	g_free( pMailAccount->server );
 	g_free( pMailAccount->user );
-	g_free( pMailAccount->password );
+	cairo_dock_free_secret_str( pMailAccount->password );
 	g_free( pMailAccount->path );
 	g_free( pMailAccount->cMailApp );
 	g_free( pMailAccount->cIconName );
