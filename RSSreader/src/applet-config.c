@@ -33,12 +33,7 @@ CD_APPLET_GET_CONFIG_BEGIN
 	//\___________________ Section Configuration
 	myConfig.cUrl 			= CD_CONFIG_GET_STRING ("Configuration", "url_rss_feed");
 	myConfig.cUrlLogin 		= CD_CONFIG_GET_STRING ("Configuration", "RSS_login");
-	gchar *cEncryptedPassword  	= CD_CONFIG_GET_STRING ("Configuration", "RSS_password");
-	if( cEncryptedPassword )
-	{
-		cairo_dock_decrypt_string( cEncryptedPassword,  &(myConfig.cUrlPassword) );
-		g_free(cEncryptedPassword);
-	}
+	myConfig.cUrlPassword   = cairo_dock_lookup_secret (MY_APPLET_CONF_FILE, "Configuration", "RSS_password", NULL);
 	myConfig.iRefreshTime 		= 60 * CD_CONFIG_GET_INTEGER ("Configuration", "refresh_time");
 	myConfig.cSpecificWebBrowser 	= CD_CONFIG_GET_STRING ("Configuration", "specific_web_browser");  // si NULL, on ouvrira l'URL avec les fonctions du dock, xdg-open est loin d'etre installe partout.
 	myConfig.iNotificationType 	= CD_CONFIG_GET_INTEGER_WITH_DEFAULT ("Configuration", "notifications", -1);
@@ -88,7 +83,7 @@ CD_APPLET_RESET_CONFIG_BEGIN
 	g_free (myConfig.cNotificationAnimation);
 	g_free (myConfig.cUrl);
 	g_free (myConfig.cUrlLogin);
-	g_free (myConfig.cUrlPassword);
+	cairo_dock_free_secret_str (myConfig.cUrlPassword);
 	g_free (myConfig.cUserTitle);
 	g_free (myConfig.cSpecificWebBrowser);
 	g_free (myConfig.cLogoPath);
