@@ -480,10 +480,10 @@ static void cd_rendering_calculate_max_dock_size_diapo_simple (CairoDock *pDock)
 		}
 		
 		// on calcule la hauteur avec contrainte, ce qui donne aussi la marge de defilement.
-		int iSingleLineHeight = pDock->iMaxIconHeight * pDock->container.fRatio * my_diapo_simple_fScaleMax +  // les icones des bords zooment
+		int iSingleLineHeight = pDock->iMaxIconHeight * my_diapo_simple_fScaleMax +  // les icones des bords zooment
 			myIconsParam.iLabelSize +  // le texte des icones de la 1ere ligne
 			iNbSeparators * iSeparatorHeight;  // les separateurs
-		int iOneLineHeight = pDock->iMaxIconHeight * pDock->container.fRatio + my_diapo_simple_iconGapY;
+		int iOneLineHeight = pDock->iMaxIconHeight + my_diapo_simple_iconGapY;
 		iFrameHeight = (nRowsY - 1) * iOneLineHeight + iSingleLineHeight;
 		iDockHeight = iFrameHeight + pData->bmargin + pData->tmargin;
 		
@@ -567,7 +567,7 @@ static Icon* _cd_rendering_calculate_icons_for_diapo_simple (CairoDock *pDock, g
 	
 	// On calcule la position de base pour toutes les icones
 	// int iOneLineHeight = pDock->iMaxIconHeight + my_diapo_simple_iconGapY;
-	int iOffsetY = .5 * pDock->iMaxIconHeight * pDock->container.fRatio * (my_diapo_simple_fScaleMax - 1)  // les icones de la 1ere ligne zooment
+	int iOffsetY = .5 * pDock->iMaxIconHeight * (my_diapo_simple_fScaleMax - 1)  // les icones de la 1ere ligne zooment
 		+ myIconsParam.iLabelSize  // le texte des icones de la 1ere ligne
 		+ my_diapo_simple_lineWidth  // ligne du haut;
 		+ pData->tmargin
