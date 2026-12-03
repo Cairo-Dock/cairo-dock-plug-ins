@@ -52,7 +52,7 @@ extern cairo_surface_t *my_pFlatSeparatorSurface[2];
 
 #define _define_parameters(h, hi, ti, xi, dw)\
 	double h = 4./3 * (pDock->iDecorationsHeight + _get_dock_linewidth());  /* hauteur de controle de la courbe de Bezier, de telle facon qu'elle atteigne 'iDecorationsHeight'.*/\
-	double hi = .5 * pDock->iMaxIconHeight * pDock->container.fRatio + myDocksParam.iFrameMargin - 1;  /* hauteur de la courbe a la 1ere icone.*/\
+	double hi = .5 * pDock->iMaxIconHeight + myDocksParam.iFrameMargin - 1;  /* hauteur de la courbe a la 1ere icone.*/\
 	double ti = .5 * (1. - sqrt (MAX (1. - 4./3 * hi / h, 0.01)));\
 	double xi = xCurve (my_fCurveCurvature, ti);\
 	double dw = 0
@@ -115,7 +115,7 @@ static void cd_rendering_calculate_max_dock_size_curve (CairoDock *pDock)
 	}
 	int iDockLineWidth = _get_dock_linewidth();
 	
-	pDock->iMaxDockHeight = iDockLineWidth + myDocksParam.iFrameMargin + my_iCurveAmplitude + ceil ((1 + myIconsParam.fAmplitude) * pDock->iMaxIconHeight * pDock->container.fRatio) + (pDock->container.bIsHorizontal ? myIconsParam.iLabelSize : 0);  // de bas en haut.
+	pDock->iMaxDockHeight = iDockLineWidth + myDocksParam.iFrameMargin + my_iCurveAmplitude + ceil ((1 + myIconsParam.fAmplitude) * pDock->iMaxIconHeight) + (pDock->container.bIsHorizontal ? myIconsParam.iLabelSize : 0);  // de bas en haut.
 	pDock->iActiveHeight = pDock->iMaxDockHeight;
 	if (! pDock->container.bIsHorizontal)
 		pDock->iMaxDockHeight += 8*myIconsParam.iLabelSize;  // vertical dock, add some padding to draw the labels.	
@@ -125,9 +125,7 @@ static void cd_rendering_calculate_max_dock_size_curve (CairoDock *pDock)
 	_cd_rendering_curve_foreach_icon (pDock, TRUE, _cd_rendering_curve_adjust_y_at_rest);
 	
 	pDock->iDecorationsHeight = myDocksParam.iFrameMargin + my_iCurveAmplitude + .5 * pDock->iMaxIconHeight;  // de bas en haut.
-	
-	double fRatio = (pDock->iRefCount == 0 && pDock->iVisibility == CAIRO_DOCK_VISI_RESERVE ? 1. : pDock->container.fRatio);  // prevent the dock from resizing itself and all the maximized windows each time an icon is removed/inserted.
-	pDock->iMinDockHeight = iDockLineWidth + myDocksParam.iFrameMargin + my_iCurveAmplitude + pDock->iMaxIconHeight * fRatio;  // de bas en haut.
+	pDock->iMinDockHeight = iDockLineWidth + myDocksParam.iFrameMargin + my_iCurveAmplitude + pDock->iMaxIconHeight;  // de bas en haut.
 	
 	_define_parameters (h, hi, ti, xi, dw);
 	

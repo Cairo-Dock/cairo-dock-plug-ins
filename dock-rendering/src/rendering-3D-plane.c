@@ -35,7 +35,7 @@ extern cairo_surface_t *my_pFlatSeparatorSurface[2];
 
 #define _define_parameters(hi, h0, H, l, r, gamma, h, w, dw)\
 	double hi = /**myIconsParam.fReflectSize*/pDock->iIconSize * myIconsParam.fReflectHeightRatio * pDock->container.fRatio + myDocksParam.iFrameMargin;\
-	double h0 = pDock->iMaxIconHeight/** * pDock->container.fRatio*/;\
+	double h0 = pDock->iMaxIconHeight;\
 	double H = iVanishingPointY;\
 	double l = _get_dock_linewidth();\
 	double r = MIN (_get_dock_radius(), (hi + h0) / 2);\
@@ -44,7 +44,7 @@ extern cairo_surface_t *my_pFlatSeparatorSurface[2];
 static void cd_rendering_calculate_max_dock_size_3D_plane (CairoDock *pDock)
 {
 	_define_parameters (hi, h0, H, l, r, gamma, h, w, dw);
-	double h0max = (1 + myIconsParam.fAmplitude) * pDock->iMaxIconHeight * pDock->container.fRatio + MAX ((pDock->container.bIsHorizontal ? myIconsParam.iLabelSize : 0), myDocksParam.iFrameMargin + l);
+	double h0max = (1 + myIconsParam.fAmplitude) * pDock->iMaxIconHeight + MAX ((pDock->container.bIsHorizontal ? myIconsParam.iLabelSize : 0), myDocksParam.iFrameMargin + l);
 	pDock->iMaxDockHeight = (int) ceil (hi + h0max + l) + 1;
 	
 	cairo_dock_calculate_icons_positions_at_rest_linear (pDock);
@@ -110,7 +110,7 @@ static void cd_rendering_calculate_max_dock_size_3D_plane (CairoDock *pDock)
 	
 	// taille min.
 	double fRatio = (pDock->iRefCount == 0 && pDock->iVisibility == CAIRO_DOCK_VISI_RESERVE ? 1. : pDock->container.fRatio);  // prevent the dock from resizing itself and all the maximized windows each time an icon is removed/inserted.
-	pDock->iMinDockHeight = l + myDocksParam.iFrameMargin + /**myIconsParam.fReflectSize*/pDock->iIconSize * myIconsParam.fReflectHeightRatio * fRatio + pDock->iMaxIconHeight * fRatio;
+	pDock->iMinDockHeight = l + myDocksParam.iFrameMargin + /**myIconsParam.fReflectSize*/pDock->iIconSize * myIconsParam.fReflectHeightRatio * fRatio + pDock->iMaxIconHeight;
 	
 	//double gamma_min = pDock->fFlatDockWidth / 2 / H;
 	//double dw_min = h * gamma_min + r + (l+(r==0)*2)*sqrt(1+gamma_min*gamma_min);
