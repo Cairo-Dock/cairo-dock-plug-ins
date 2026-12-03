@@ -480,10 +480,10 @@ static void cd_rendering_calculate_max_dock_size_diapo_simple (CairoDock *pDock)
 		}
 		
 		// on calcule la hauteur avec contrainte, ce qui donne aussi la marge de defilement.
-		int iSingleLineHeight = pDock->iMaxIconHeight * pDock->container.fRatio * my_diapo_simple_fScaleMax +  // les icones des bords zooment
+		int iSingleLineHeight = pDock->iMaxIconHeight * my_diapo_simple_fScaleMax +  // les icones des bords zooment
 			myIconsParam.iLabelSize +  // le texte des icones de la 1ere ligne
 			iNbSeparators * iSeparatorHeight;  // les separateurs
-		int iOneLineHeight = pDock->iMaxIconHeight * pDock->container.fRatio + my_diapo_simple_iconGapY;
+		int iOneLineHeight = pDock->iMaxIconHeight + my_diapo_simple_iconGapY;
 		iFrameHeight = (nRowsY - 1) * iOneLineHeight + iSingleLineHeight;
 		iDockHeight = iFrameHeight + pData->bmargin + pData->tmargin;
 		
@@ -567,7 +567,7 @@ static Icon* _cd_rendering_calculate_icons_for_diapo_simple (CairoDock *pDock, g
 	
 	// On calcule la position de base pour toutes les icones
 	// int iOneLineHeight = pDock->iMaxIconHeight + my_diapo_simple_iconGapY;
-	int iOffsetY = .5 * pDock->iMaxIconHeight * pDock->container.fRatio * (my_diapo_simple_fScaleMax - 1)  // les icones de la 1ere ligne zooment
+	int iOffsetY = .5 * pDock->iMaxIconHeight * (my_diapo_simple_fScaleMax - 1)  // les icones de la 1ere ligne zooment
 		+ myIconsParam.iLabelSize  // le texte des icones de la 1ere ligne
 		+ my_diapo_simple_lineWidth  // ligne du haut;
 		+ pData->tmargin
@@ -661,7 +661,8 @@ static Icon* _cd_rendering_calculate_icons_for_diapo_simple (CairoDock *pDock, g
 				int l = iX - icon->label.iWidth / 2 - 1;
 				if (l < 0) lmargin_extra = MAX(lmargin_extra, -1 * l);
 				int r = iX + icon->label.iWidth / 2 + 1;
-				if (r > pDock->iMaxDockWidth) rmargin_extra = MAX(rmargin_extra, r - pDock->iMaxDockWidth);
+				int W = pDock->container.bIsHorizontal ? pDock->iMaxDockWidth : pDock->iMaxDockHeight;
+				if (r > W) rmargin_extra = MAX(rmargin_extra, r - W);
 			}
 
 			x ++;
@@ -1597,7 +1598,7 @@ static void cd_rendering_render_diapo_simple_opengl (CairoDock *pDock)
 	{
 		fFrameWidth  = pData->iFrameWidth - 2*fRadius;
 		fFrameHeight = pData->iFrameHeight - my_diapo_simple_lineWidth;
-		fDockOffsetX = (pDock->container.bDirectionUp ? pData->lmargin : pData->rmargin);
+		fDockOffsetX = pData->lmargin;
 		fDockOffsetY = (pDock->container.bDirectionUp ? pData->bmargin : pData->tmargin);
 	}
 	else
