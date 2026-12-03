@@ -661,7 +661,8 @@ static Icon* _cd_rendering_calculate_icons_for_diapo_simple (CairoDock *pDock, g
 				int l = iX - icon->label.iWidth / 2 - 1;
 				if (l < 0) lmargin_extra = MAX(lmargin_extra, -1 * l);
 				int r = iX + icon->label.iWidth / 2 + 1;
-				if (r > pDock->iMaxDockWidth) rmargin_extra = MAX(rmargin_extra, r - pDock->iMaxDockWidth);
+				int W = pDock->container.bIsHorizontal ? pDock->iMaxDockWidth : pDock->iMaxDockHeight;
+				if (r > W) rmargin_extra = MAX(rmargin_extra, r - W);
 			}
 
 			x ++;
@@ -1597,7 +1598,7 @@ static void cd_rendering_render_diapo_simple_opengl (CairoDock *pDock)
 	{
 		fFrameWidth  = pData->iFrameWidth - 2*fRadius;
 		fFrameHeight = pData->iFrameHeight - my_diapo_simple_lineWidth;
-		fDockOffsetX = (pDock->container.bDirectionUp ? pData->lmargin : pData->rmargin);
+		fDockOffsetX = pData->lmargin;
 		fDockOffsetY = (pDock->container.bDirectionUp ? pData->bmargin : pData->tmargin);
 	}
 	else
