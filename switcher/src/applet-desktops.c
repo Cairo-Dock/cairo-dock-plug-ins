@@ -275,6 +275,8 @@ void cd_switcher_compute_coordinates_from_index (int iIndex, int *iNumLine, int 
 
 static gboolean _update_idle (gpointer data)
 {
+	CD_APPLET_ENTER;
+	
 	//\___________________ On calcule la geometrie de l'icone en mode compact.
 	cd_switcher_compute_nb_lines_and_columns ();
 	
@@ -295,7 +297,7 @@ static gboolean _update_idle (gpointer data)
 	}
 	
 	myData.iSidUpdateIdle = 0;
-	return FALSE;
+	CD_APPLET_LEAVE (FALSE);
 }
 void cd_switcher_trigger_update_from_screen_geometry (gboolean bNow)
 {
@@ -310,14 +312,21 @@ void cd_switcher_trigger_update_from_screen_geometry (gboolean bNow)
 
 static gboolean _update_wallpaper_idle (gpointer data)
 {
-	cd_debug ("");
+	CD_APPLET_ENTER;
+	
+	// clear the previous surface
+	if (myData.pDesktopBgOrigSurface)
+	{
+		cairo_surface_destroy (myData.pDesktopBgOrigSurface);
+		myData.pDesktopBgOrigSurface = NULL;
+	}
 	// load new surface
 	cd_switcher_load_desktop_bg_map_surface ();
 	// draw the new icon
 	cd_switcher_draw_main_icon ();
 
 	myData.iSidUpdateIdle = 0;
-	return FALSE;
+	CD_APPLET_LEAVE (FALSE);
 }
 
 void cd_switcher_trigger_update_from_wallpaper (void)
