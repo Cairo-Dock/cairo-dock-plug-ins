@@ -188,8 +188,20 @@ static gboolean s_bBgWarning = FALSE;
 void cd_switcher_load_desktop_bg_map_surface (void)
 {
 	// get the background surface
-	GldiDesktopBackground *db = gldi_desktop_background_get (FALSE);  // FALSE <=> sans texture.
-	cairo_surface_t *pBgSurface = gldi_desktop_background_get_surface (db);
+	cairo_surface_t *pBgSurface = NULL;
+	if (!myData.pDesktopBgOrigSurface)
+	{
+		GldiDesktopBackground *db = gldi_desktop_background_get (FALSE);  // FALSE <=> sans texture.
+		pBgSurface = gldi_desktop_background_get_surface (db);
+		// save it for later, so we don't need to reload it when e.g. the icon size changes
+		if (pBgSurface) myData.pDesktopBgOrigSurface = cairo_surface_reference (pBgSurface);
+		/* we can destroy it because we are notified when a wallpaper is changed
+		 * no need to recreate the surface each time the wallpaper is modified
+		 * (e.g. a lot of time when there is a fading effect)
+		 * The bg will be destroyed only if only switcher is using it. */
+		gldi_desktop_background_destroy (db);
+	}
+	else pBgSurface = myData.pDesktopBgOrigSurface;
 	
 	if (myData.pDesktopBgMapSurface != NULL)
 		cairo_surface_destroy (myData.pDesktopBgMapSurface);
@@ -202,7 +214,6 @@ void cd_switcher_load_desktop_bg_map_surface (void)
 			s_bBgWarning = TRUE;
 		}
 		myData.pDesktopBgMapSurface = NULL;
-		gldi_desktop_background_destroy (db);
 		return ;
 	}
 	
@@ -219,15 +230,8 @@ void cd_switcher_load_desktop_bg_map_surface (void)
 	//g_print ("%s (%dx%d)\n", __func__, myData.iSurfaceWidth, myData.iSurfaceHeight);
 	
 	myData.pDesktopBgMapSurface = cairo_dock_duplicate_surface (pBgSurface,
-		g_desktopGeometry.Xscreen.width, g_desktopGeometry.Xscreen.height,
+		cairo_image_surface_get_width (pBgSurface), cairo_image_surface_get_height (pBgSurface),
 		myData.iSurfaceWidth, myData.iSurfaceHeight);
-
-	/* we can destroy it because we are notified when a wallpaper is changed
-	 * no need to recreate the surface each time the wallpaper is modified
-	 * (e.g. a lot of time when there is a fading effect)
-	 * The bg will be destroyed only if only switcher is using it.
-	 */
-	gldi_desktop_background_destroy (db);
 }
 
 void cd_switcher_load_default_map_surface (void)
