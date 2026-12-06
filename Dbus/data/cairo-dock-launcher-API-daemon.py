@@ -23,6 +23,8 @@ from os import popen, getpid
 import gi
 from gi.repository import GLib, Gio
 
+failed_methods = set()
+
 class Launcher:
 	has_count = False
 	count = 0
@@ -57,26 +59,26 @@ class Launcher:
 			self.watch_id = Gio.bus_watch_name(Gio.BusType.SESSION, self.dbus_name,
 				Gio.BusNameWatcherFlags.NONE, None, self.on_name_owner_vanished)
 	
-	def on_name_owner_vanished(self):
+	def on_name_owner_vanished(self, conn, name):
 		print("Launcher-API-Daemon: launcher bus name vanished:", self.dbus_name)
 		# no more distant app -> reset the launcher and its icon.
 		if self.has_count and self.count_visible:
-			self.dock.SetQuickInfo('(ss)', '', self.id)
+			self.call_method('SetQuickInfo', '(ss)', ('', self.id))
 			self.has_count = False
 			self.count_visible = False
 		if self.has_progress and self.progress_visible:
-			self.dock.SetProgress('(ds)', -1, self.id)
+			self.call_method('SetProgress', '(ds)', (-1, self.id))
 			self.has_progress = False
 			self.progress_visible = False
 		if self.has_emblem and self.emblem_visible:
-			self.dock.SetEmblem('(sis)', '', self.EMBLEM_TOP_RIGHT, self.id)
+			self.call_method('SetEmblem', '(sis)', ('', self.EMBLEM_TOP_RIGHT, self.id))
 			self.has_emblem = False
 			self.emblem_visible = False
 		if self.urgent:
-			self.dock.DemandsAttention('(bss)', False, 'default', self.id)
+			self.call_method('DemandsAttention', '(bss)', (False, 'default', self.id))
 			self.urgent = False
 		if self.menu_path != '':
-			self.dock.SetMenu('(sss)', self.dbus_name, '', self.id)
+			self.call_method('SetMenu', '(sss)', (self.dbus_name, '', self.id))
 			self.menu_path = ''
 		self.dbus_name = None
 			
@@ -85,57 +87,64 @@ class Launcher:
 		self.count = x
 		self.has_count = True
 		if self.count_visible:
-			self.dock.SetQuickInfo('(ss)', str(self.count), self.id)
+			self.call_method('SetQuickInfo', '(ss)', (str(self.count), self.id))
 	
 	def set_count_visible(self, x):
 		print('Launcher-API-Daemon: set_count_visible (%d)'%x)
 		self.count_visible = x
 		if self.has_count:
 			if x:
-				self.dock.SetQuickInfo('(ss)', str(self.count), self.id)
+				self.call_method('SetQuickInfo', '(ss)', (str(self.count), self.id))
 			else:
-				self.dock.SetQuickInfo('(ss)', '', self.id)
+				self.call_method('SetQuickInfo', '(ss)', ('', self.id))
 	
 	def set_progress(self, x):
 		print('Launcher-API-Daemon: set_progress (%.2f)'%x)
 		self.progress = x
 		self.has_progress = True
-		self.dock.SetProgress('(ds)', x, self.id)
+		self.call_method('SetProgress', '(ds)', (x, self.id))
 	
 	def set_progress_visible(self, x):
 		print('Launcher-API-Daemon: set_progress_visible (%d)'%x)
 		self.progress_visible = x
 		if not x:
-			self.dock.SetProgress('(ds)', -1, self.id)
+			self.call_method('SetProgress', '(ds)', (-1, self.id))
 		else:
-			self.dock.SetProgress('(ds)', self.progress, self.id)
+			self.call_method('SetProgress', '(ds)', (self.progress, self.id))
 	
 	def set_urgent(self, x):
 		print('Launcher-API-Daemon: set_urgent (%d)'%x)
 		self.urgent = x
-		self.dock.DemandsAttention('(bss)', x, 'default', self.id)
+		self.call_method('DemandsAttention', '(bss)', (x, 'default', self.id))
 	
 	def set_menu(self, menu_path):
 		print('Launcher-API-Daemon: set_menu (%s)'%menu_path)
 		self.menu_path = menu_path
-		self.dock.SetMenu('(sss)', self.dbus_name, menu_path, self.id)
+		self.call_method('SetMenu', '(sss)', (self.dbus_name, menu_path, self.id))
 	
 	def set_emblem(self, x):
 		print('Launcher-API-Daemon: set_emblem (%s)'%x)
 		self.emblem = x
 		self.has_emblem = True
 		if self.emblem_visible:
-			self.dock.SetEmblem('(sis)', self.emblem, self.EMBLEM_TOP_RIGHT, self.id)
+			self.call_method('SetEmblem', '(sis)', (self.emblem, self.EMBLEM_TOP_RIGHT, self.id))
 	
 	def set_emblem_visible(self, x):
 		print('Launcher-API-Daemon: set_emblem_visible (%d)'%x)
 		self.emblem_visible = x
 		if self.has_emblem:
 			if x:
-				self.dock.SetEmblem('(sis)', self.emblem, self.EMBLEM_TOP_RIGHT, self.id)
+				self.call_method('SetEmblem', '(sis)', (self.emblem, self.EMBLEM_TOP_RIGHT, self.id))
 			else:
-				self.dock.SetEmblem('(sis)', '', self.EMBLEM_TOP_RIGHT, self.id)
+				self.call_method('SetEmblem', '(sis)', ('', self.EMBLEM_TOP_RIGHT, self.id))
 	
+	def call_method(self, method, par_type, par_tuple):
+		try:
+			self.dock.call_sync(method, GLib.Variant(par_type, par_tuple), Gio.DBusCallFlags.NONE, -1, None)
+		except:
+			if method not in failed_methods:
+				failed_methods.add(method)
+				print('Error calling method {} -- is it disabled in the DBus plugin settings?'.format(method))
 
 class ULWatcher:
 	bus_iface_str = 'com.canonical.Unity.LauncherEntry'  # bus name to watch
