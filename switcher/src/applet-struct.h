@@ -101,6 +101,7 @@ struct _AppletData {
 	SwitcherApplet switcher;
 	cairo_surface_t *pDefaultMapSurface;
 	cairo_surface_t *pDesktopBgMapSurface;
+	cairo_surface_t *pDesktopBgOrigSurface;
 	gint iSurfaceWidth;
 	gint iSurfaceHeight;
 	gint iSidRedrawMainIconIdle;

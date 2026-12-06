@@ -94,6 +94,7 @@ CD_APPLET_RESET_DATA_BEGIN
 	CD_APPLET_DELETE_MY_ICONS_LIST;
 	cairo_surface_destroy (myData.pDefaultMapSurface);
 	cairo_surface_destroy (myData.pDesktopBgMapSurface);
+	cairo_surface_destroy (myData.pDesktopBgOrigSurface);
 	if (myData.cDesktopNames != NULL)
 		g_strfreev (myData.cDesktopNames);
 CD_APPLET_RESET_DATA_END
