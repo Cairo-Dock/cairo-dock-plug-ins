@@ -151,8 +151,10 @@ static void cd_satus_notifier_draw_compact_icon (void)
 			cd_debug ("===  draw %s (%d)", pItem->cId, pItem->iPosition);
 			
 			// optionally scale icons
-			double w = cairo_image_surface_get_width (pItem->pSurface);
-			double h = cairo_image_surface_get_height (pItem->pSurface);
+			double sx = 1.0, sy = 1.0;
+			cairo_surface_get_device_scale (pItem->pSurface, &sx, &sy);
+			double w = cairo_image_surface_get_width (pItem->pSurface) / (sx > 0.0 ? sx : 1.0);
+			double h = cairo_image_surface_get_height (pItem->pSurface) / (sy > 0.0 ? sy : 1.0);
 			double s = MIN (myData.iItemSize / w, myData.iItemSize / h);
 			if (s != 1.0)
 			{
