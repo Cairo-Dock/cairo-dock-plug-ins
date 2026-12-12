@@ -442,7 +442,7 @@ static gboolean _parse_pixmap_property (GVariant *v, cairo_surface_t **pResult)
 	if (g_variant_is_of_type (v, G_VARIANT_TYPE ("a(iiay)")))
 	{
 		GVariant *v2 = NULL;
-		int w, h;
+		int w, h, scale = 1;
 		
 		GVariantIter iter;
 		GVariant *v1;
@@ -464,6 +464,12 @@ static gboolean _parse_pixmap_property (GVariant *v, cairo_surface_t **pResult)
 				iSize = myIconsParam.iIconWidth * (1. + myIconsParam.fAmplitude);
 		}
 		
+		if (myContainer)
+		{
+			GdkWindow *win = gldi_container_get_gdk_window (myContainer);
+			if (win) scale = gdk_window_get_scale_factor (win);
+		}
+		
 		// iterate over all offered icons, take the first one that is large enough
 		while ((v1 = g_variant_iter_next_value (&iter)))
 		{		
@@ -472,7 +478,7 @@ static gboolean _parse_pixmap_property (GVariant *v, cairo_surface_t **pResult)
 			g_variant_get_child (v1, 1, "i", &h);
 			v2 = g_variant_get_child_value (v1, 2);
 			g_variant_unref (v1);
-			if (w >= iSize && h >= iSize)
+			if (w >= iSize * scale && h >= iSize * scale)
 				break;
 		}
 		
@@ -483,6 +489,8 @@ static gboolean _parse_pixmap_property (GVariant *v, cairo_surface_t **pResult)
 		if (len != 4*w*h) cd_warning ("Unexpected image size!");
 		else
 		{
+			// note: we use the real pixel size when creating the surface and leave the "device scale"
+			// at 1, we can just scale based on the real pixel size when rendering later
 			cairo_surface_t *s = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, w, h);
 			unsigned char *dest = cairo_image_surface_get_data (s);
 			gsize stride = cairo_image_surface_get_stride (s);
@@ -1054,6 +1062,7 @@ static void _load_item_image (Icon *icon)
 		{
 			cairo_surface_t *pNewSurface = cairo_dock_create_blank_surface (iWidth, iHeight);
 			cairo_t *pCairoContext = cairo_create (pNewSurface);
+			// note: scale is always 1, this is the image we loaded in _parse_pixmap_property() above
 			double w = cairo_image_surface_get_width (pSurface);
 			double h = cairo_image_surface_get_height (pSurface);
 			double s = MIN (iWidth / w, iHeight / h);
