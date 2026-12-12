@@ -93,9 +93,12 @@ typedef struct {
 	GDBusProxy *pProxyProps;
 	GDBusProxy *pProxy;
 	DbusmenuGtkMenu *pMenu;
-	cairo_surface_t *pSurface; // surface used when drawing in compact mode
-	cairo_surface_t *pFallbackIcon; // IconPixmap property, used when no IconName is available
-	cairo_surface_t *pFallbackIconAttention; // AttentionIconPixmap property, used when no IconName is available
+	// surface used when drawing in compact mode -- can be one of the surfaces below, or an icon surface loaded
+	// via cairo_dock_create_surface_from_icon (); in the latter case, this might be an Xlib surface on X11
+	cairo_surface_t *pSurface;
+	gint iWidth, iHeight; // logical size of pSurface (i.e. taking into account the scaling factor)
+	cairo_surface_t *pFallbackIcon; // IconPixmap property, used when no IconName is available -- always a cairo_image_surface
+	cairo_surface_t *pFallbackIconAttention; // AttentionIconPixmap property, used when no IconName is available -- always a cairo_image_surface
 	guint iSidUpdateIcon;
 	GCancellable *pCancel;
 	// menu redraw
