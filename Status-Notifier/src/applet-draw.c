@@ -150,12 +150,13 @@ static void cd_satus_notifier_draw_compact_icon (void)
 		{
 			cd_debug ("===  draw %s (%d)", pItem->cId, pItem->iPosition);
 			
-			// optionally scale icons
-			double w = cairo_image_surface_get_width (pItem->pSurface);
-			double h = cairo_image_surface_get_height (pItem->pSurface);
-			double s = MIN (myData.iItemSize / w, myData.iItemSize / h);
-			if (s != 1.0)
+			if (pItem->iWidth != myData.iItemSize || pItem->iHeight != myData.iItemSize)
 			{
+				// scale icons as needed
+				double w = pItem->iWidth;
+				double h = pItem->iHeight;
+				double s = MIN (myData.iItemSize / w, myData.iItemSize / h);
+				
 				cairo_save (myDrawContext);
 				cairo_translate (myDrawContext, x_pad + j * (myData.iItemSize + iIconGap),
 					y_pad + i * myData.iItemSize);
@@ -215,6 +216,9 @@ void cd_satus_notifier_reload_compact_mode (void)
 					if (pItem->pSurface != NULL)
 						cairo_surface_destroy (pItem->pSurface);
 					pItem->pSurface = cairo_dock_create_surface_from_icon (cIconPath, myData.iItemSize, myData.iItemSize);
+					// save the icon size, so it will not be scaled later in cd_satus_notifier_draw_compact_icon()
+					pItem->iWidth = myData.iItemSize;
+					pItem->iHeight = myData.iItemSize;
 					g_free (cIconPath);
 				}
 				else
@@ -225,6 +229,11 @@ void cd_satus_notifier_reload_compact_mode (void)
 					{
 						if (pItem->pSurface) cairo_surface_destroy (pItem->pSurface);
 						pItem->pSurface = cairo_surface_reference (pSurface);
+						// save the icon size, to be used in cd_satus_notifier_draw_compact_icon() above
+						// note: scale is always 1, this is the image we loaded in the _parse_pixmap_property()
+						// function in applet-item.c
+						pItem->iWidth = cairo_image_surface_get_width (pSurface);
+						pItem->iHeight = cairo_image_surface_get_height (pSurface);
 					}
 				}
 			}
@@ -316,6 +325,9 @@ void cd_satus_notifier_update_item_image (CDStatusNotifierItem *pItem)
 			if (pItem->pSurface != NULL)
 				cairo_surface_destroy (pItem->pSurface);
 			pItem->pSurface = cairo_dock_create_surface_from_icon (cIconPath, myData.iItemSize, myData.iItemSize);
+			// save the icon size
+			pItem->iWidth = myData.iItemSize;
+			pItem->iHeight = myData.iItemSize;
 			g_free (cIconPath);
 		}
 		else
@@ -326,6 +338,11 @@ void cd_satus_notifier_update_item_image (CDStatusNotifierItem *pItem)
 			{
 				if (pItem->pSurface) cairo_surface_destroy (pItem->pSurface);
 				pItem->pSurface = cairo_surface_reference (pSurface);
+				// save the icon size, to be used in cd_satus_notifier_draw_compact_icon() above
+				// note: scale is always 1, this is the image we loaded in the _parse_pixmap_property()
+				// function in applet-item.c
+				pItem->iWidth = cairo_image_surface_get_width (pSurface);
+				pItem->iHeight = cairo_image_surface_get_height (pSurface);
 			}
 		}
 		cd_satus_notifier_draw_compact_icon ();
@@ -350,6 +367,8 @@ void cd_satus_notifier_update_item_image (CDStatusNotifierItem *pItem)
 					pItem->pFallbackIconAttention : pItem->pFallbackIcon;
 				if (pSurface)
 				{
+					// note: scale is always 1, this is the image we loaded in the _parse_pixmap_property()
+					// function in applet-item.c
 					double w = cairo_image_surface_get_width (pSurface);
 					double h = cairo_image_surface_get_height (pSurface);
 					double s = MIN (iWidth / w, iHeight / h);
